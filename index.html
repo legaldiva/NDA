@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andela NDA Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:        #2D1457;
+      --purple-mid:    #5B2D96;
+      --purple-light:  #EDE8F5;
+      --purple-pale:   #F7F4FD;
+      --green:         #1A7A3A;
+      --green-light:   #D4EDDA;
+      --green-pale:    #F0FDF4;
+      --yellow:        #856404;
+      --yellow-light:  #FFF3CD;
+      --yellow-pale:   #FFFDF0;
+      --red:           #7A1C24;
+      --red-light:     #F8D7DA;
+      --red-pale:      #FFF5F5;
+      --gray:          #6B7280;
+      --gray-light:    #F3F4F6;
+      --border:        #E5E7EB;
+      --text:          #111827;
+      --text-muted:    #6B7280;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #F8F7FB;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      background: var(--purple);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      box-shadow: 0 2px 8px rgba(45,20,87,0.3);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .nav-logo-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #9B59B6, #E91E8C);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: white; font-size: 16px; letter-spacing: -1px;
+    }
+    .nav-title { color: white; font-size: 16px; font-weight: 600; letter-spacing: 0.3px; }
+    .nav-subtitle { color: rgba(255,255,255,0.55); font-size: 12px; margin-left: 4px; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--purple) 0%, #5B2D96 100%);
+      padding: 48px 32px 52px;
+      text-align: center;
+      color: white;
+    }
+    .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.5px; }
+    .hero p  { font-size: 15px; opacity: 0.8; max-width: 560px; margin: 0 auto; line-height: 1.6; }
+
+    /* ── FLOW CHIPS ── */
+    .flow {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.9);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .chip-arrow { opacity: 0.5; font-size: 14px; }
+
+    /* ── MAIN ── */
+    .main { max-width: 860px; margin: 0 auto; padding: 36px 24px 60px; }
+
+    /* ── UPLOAD CARD ── */
+    .upload-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(45,20,87,0.06);
+      border: 1px solid var(--border);
+    }
+    .upload-card h2 {
+      font-size: 18px; font-weight: 600; color: var(--purple);
+      margin-bottom: 6px;
+    }
+    .upload-card .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+    /* ── DROP ZONE ── */
+    .drop-zone {
+      border: 2px dashed #C4B5DE;
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--purple-pale);
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--purple-mid);
+      background: var(--purple-light);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon {
+      font-size: 40px; margin-bottom: 12px; display: block;
+    }
+    .drop-label {
+      font-size: 15px; font-weight: 600; color: var(--purple); margin-bottom: 6px;
+    }
+    .drop-hint { font-size: 13px; color: var(--text-muted); }
+    .drop-types {
+      margin-top: 10px;
+      display: flex; justify-content: center; gap: 8px;
+    }
+    .type-badge {
+      background: white; border: 1px solid #D1C4E9;
+      border-radius: 6px; padding: 3px 10px;
+      font-size: 11px; font-weight: 600; color: var(--purple-mid);
+    }
+
+    /* ── FILE SELECTED STATE ── */
+    .file-selected {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--purple-light);
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+    .file-selected.show { display: flex; }
+    .file-icon { font-size: 28px; }
+    .file-info { flex: 1; }
+    .file-name { font-size: 14px; font-weight: 600; color: var(--purple); }
+    .file-size { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .file-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 18px; padding: 4px;
+      border-radius: 4px;
+    }
+    .file-remove:hover { color: var(--red); background: var(--red-light); }
+
+    /* ── SUBMIT BTN ── */
+    .submit-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-mid));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .submit-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* ── PROCESSING ── */
+    .processing {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .processing.show { display: block; }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid var(--purple-light);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .processing-title { font-size: 17px; font-weight: 600; color: var(--purple); margin-bottom: 6px; }
+    .processing-steps { font-size: 13px; color: var(--text-muted); }
+    .step-item { margin: 4px 0; transition: color 0.3s; }
+    .step-item.active { color: var(--purple); font-weight: 500; }
+    .step-item.done { color: var(--green); }
+
+    /* ── RESULTS ── */
+    .results { display: none; }
+    .results.show { display: block; }
+
+    /* Classification Banner */
+    .cls-banner {
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .cls-banner.green  { background: var(--green-light); border-left: 6px solid var(--green); }
+    .cls-banner.yellow { background: var(--yellow-light); border-left: 6px solid #D4A017; }
+    .cls-banner.red    { background: var(--red-light); border-left: 6px solid var(--red); }
+    .cls-icon { font-size: 32px; }
+    .cls-label { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .cls-label.green  { color: var(--green); }
+    .cls-label.yellow { color: var(--yellow); }
+    .cls-label.red    { color: var(--red); }
+    .cls-routing { font-size: 13px; color: var(--text-muted); }
+
+    /* Summary Card */
+    .result-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-header {
+      padding: 14px 20px;
+      background: var(--purple-pale);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-header h3 {
+      font-size: 14px; font-weight: 600; color: var(--purple);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-body { padding: 18px 20px; }
+    .card-body p { font-size: 14px; line-height: 1.65; color: var(--text); }
+
+    /* Details grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-item { background: var(--gray-light); border-radius: 8px; padding: 10px 14px; }
+    .detail-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; }
+    .detail-value { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    /* Issues */
+    .issue-count-badge {
+      background: var(--purple);
+      color: white;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .issue-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .issue-header {
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .issue-header:hover { background: var(--gray-light); }
+    .issue-sev {
+      font-size: 10px; font-weight: 700; padding: 3px 9px;
+      border-radius: 4px; text-transform: uppercase; flex-shrink: 0;
+    }
+    .issue-sev.red    { background: var(--red-light); color: var(--red); }
+    .issue-sev.yellow { background: var(--yellow-light); color: var(--yellow); }
+    .issue-title { font-size: 13px; font-weight: 600; flex: 1; }
+    .issue-section { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .issue-chevron { color: var(--text-muted); transition: transform 0.2s; font-size: 12px; }
+    .issue-header.open .issue-chevron { transform: rotate(180deg); }
+
+    .issue-body { display: none; padding: 16px; border-top: 1px solid var(--border); background: #FAFAFA; }
+    .issue-body.open { display: block; }
+
+    .issue-field { margin-bottom: 10px; }
+    .issue-field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .issue-field-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+
+    .redline-table {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; margin-top: 12px; font-size: 12.5px;
+    }
+    @media (max-width: 600px) { .redline-table { grid-template-columns: 1fr; } }
+    .redline-col { padding: 12px; }
+    .redline-col.original { background: var(--red-pale); border-right: 1px solid var(--border); }
+    .redline-col.proposed { background: var(--green-pale); }
+    .redline-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .redline-col.original .redline-col-label { color: var(--red); }
+    .redline-col.proposed .redline-col-label { color: var(--green); }
+    .redline-col.original .redline-text { color: #8B2020; text-decoration: line-through; font-style: italic; line-height: 1.5; }
+    .redline-col.proposed .redline-text { color: #1A5C34; text-decoration: underline; font-style: italic; line-height: 1.5; }
+
+    .rationale-bar {
+      margin-top: 10px; padding: 8px 12px;
+      background: #F1F0F3; border-radius: 6px;
+      font-size: 12px; color: var(--text-muted);
+    }
+    .rationale-bar strong { color: var(--purple); }
+
+    /* Zendesk */
+    .zendesk-notice {
+      display: none;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      align-items: flex-start; gap: 12px;
+    }
+    .zendesk-notice.show { display: flex; }
+    .zendesk-notice.success { background: var(--green-light); border: 1px solid #A8D5B5; color: var(--green); }
+    .zendesk-notice.warn    { background: var(--yellow-light); border: 1px solid #F0CC7A; color: var(--yellow); }
+    .zendesk-icon { font-size: 20px; flex-shrink: 0; }
+    .zendesk-text strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+
+    /* Download */
+    .download-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1A7A3A, #2E9E52);
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-bottom: 12px;
+    }
+    .download-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .new-upload-btn {
+      display: block; width: 100%; padding: 12px;
+      background: white; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-weight: 500;
+      color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+      text-align: center;
+    }
+    .new-upload-btn:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-pale); }
+
+    /* Error */
+    .error-box {
+      display: none;
+      background: var(--red-light); border: 1px solid #F5C6CB;
+      border-radius: 10px; padding: 14px 18px;
+      font-size: 13px; color: var(--red);
+      margin-bottom: 16px; align-items: flex-start; gap: 10px;
+    }
+    .error-box.show { display: flex; }
+
+    /* Disclaimer */
+    .disclaimer {
+      text-align: center; font-size: 11.5px; color: var(--text-muted);
+      margin-top: 32px; line-height: 1.6; padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <a href="/" class="nav-logo">
+      <div class="nav-logo-mark">A</div>
+      <span class="nav-title">Andela <span class="nav-subtitle">NDA Portal</span></span>
+    </a>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Automated NDA Review &amp; Redlining</h1>
+    <p>Upload any NDA and receive an AI-powered triage classification, specific redline recommendations, and a ready-to-use Word document in under 60 seconds.</p>
+    <div class="flow">
+      <div class="chip">📤 Upload NDA</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">🔍 AI Triage</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">✏️ Redlines Generated</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">📄 Word Doc Ready</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">🎫 Zendesk (RED only)</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Upload form -->
+    <div class="upload-card" id="uploadCard">
+      <h2>Upload an NDA for Review</h2>
+      <p class="subtitle">Supports .docx and .pdf files up to 10 MB. All uploads are processed securely and not stored.</p>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".docx,.pdf" />
+        <span class="drop-icon">📄</span>
+        <div class="drop-label">Drop your NDA here or click to browse</div>
+        <div class="drop-hint">The NDA will be reviewed against Andela's standard market positions</div>
+        <div class="drop-types">
+          <span class="type-badge">DOCX</span>
+          <span class="type-badge">PDF</span>
+        </div>
+      </div>
+
+      <div class="file-selected" id="fileSelected">
+        <div class="file-icon">📋</div>
+        <div class="file-info">
+          <div class="file-name" id="fileName">filename.docx</div>
+          <div class="file-size" id="fileSize">0 KB</div>
+        </div>
+        <button class="file-remove" id="fileRemove" title="Remove file">✕</button>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" disabled>
+        <span>🔍</span> Review NDA
+      </button>
+    </div>
+
+    <!-- Processing -->
+    <div class="processing" id="processing">
+      <div class="spinner"></div>
+      <div class="processing-title">Analyzing your NDA&hellip;</div>
+      <div class="processing-steps" id="processingSteps">
+        <div class="step-item" id="step1">📤 Uploading document</div>
+        <div class="step-item" id="step2">🔍 Running triage screening</div>
+        <div class="step-item" id="step3">✏️ Generating redlines</div>
+        <div class="step-item" id="step4">📄 Creating Word document</div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" id="errorBox">
+      <span>⚠️</span>
+      <div id="errorMsg">An error occurred. Please try again.</div>
+    </div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+
+      <!-- Classification Banner -->
+      <div class="cls-banner" id="clsBanner">
+        <div class="cls-icon" id="clsIcon"></div>
+        <div>
+          <div class="cls-label" id="clsLabel"></div>
+          <div class="cls-routing" id="clsRouting"></div>
+        </div>
+      </div>
+
+      <!-- Zendesk notice -->
+      <div class="zendesk-notice" id="zendeskNotice">
+        <div class="zendesk-icon">🎫</div>
+        <div class="zendesk-text">
+          <strong id="zendeskTitle"></strong>
+          <span id="zendeskMsg"></span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="result-card">
+        <div class="card-header">
+          <h3><span>📋</span> Agreement Details</h3>
+        </div>
+        <div class="card-body">
+          <div class="detail-grid" id="detailGrid"></div>
+          <div style="margin-top:14px;">
+            <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:6px;">Assessment Summary</div>
+            <p id="summaryText"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues -->
+      <div class="result-card" id="issuesCard">
+        <div class="card-header">
+          <h3><span>✏️</span> Redlines &amp; Issues</h3>
+          <span class="issue-count-badge" id="issueCount"></span>
+        </div>
+        <div class="card-body" id="issuesList"></div>
+      </div>
+
+      <!-- Download -->
+      <a class="download-btn" id="downloadBtn" href="#" download>
+        <span>⬇️</span> Download Redlined Word Document
+      </a>
+      <button class="new-upload-btn" id="newUploadBtn">↑ Review another NDA</button>
+    </div>
+
+    <div class="disclaimer">
+      This tool provides automated screening assistance and does not constitute legal advice.
+      All results should be reviewed by qualified legal professionals before being relied upon.
+      <br>Powered by Andela Legal Operations · Built with Claude AI
+    </div>
+
+  </main>
+
+<script>
+const fileInput   = document.getElementById('fileInput');
+const dropZone    = document.getElementById('dropZone');
+const fileSelected = document.getElementById('fileSelected');
+const fileName    = document.getElementById('fileName');
+const fileSize    = document.getElementById('fileSize');
+const fileRemove  = document.getElementById('fileRemove');
+const submitBtn   = document.getElementById('submitBtn');
+const uploadCard  = document.getElementById('uploadCard');
+const processing  = document.getElementById('processing');
+const results     = document.getElementById('results');
+const errorBox    = document.getElementById('errorBox');
+const errorMsg    = document.getElementById('errorMsg');
+
+let selectedFile = null;
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function setFile(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['docx', 'pdf'].includes(ext)) {
+    showError('Please upload a .docx or .pdf file.');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showError('File exceeds 10 MB. Please upload a smaller file.');
+    return;
+  }
+  selectedFile = file;
+  fileName.textContent = file.name;
+  fileSize.textContent = formatSize(file.size);
+  fileSelected.classList.add('show');
+  submitBtn.disabled = false;
+  hideError();
+}
+
+fileInput.addEventListener('change', e => setFile(e.target.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  setFile(e.dataTransfer.files[0]);
+});
+
+fileRemove.addEventListener('click', () => {
+  selectedFile = null;
+  fileInput.value = '';
+  fileSelected.classList.remove('show');
+  submitBtn.disabled = true;
+});
+
+document.getElementById('newUploadBtn').addEventListener('click', () => {
+  selectedFile = null;
+  fileInput.value = '';
+  fileSelected.classList.remove('show');
+  submitBtn.disabled = true;
+  results.classList.remove('show');
+  uploadCard.style.display = '';
+  hideError();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorBox.classList.add('show');
+}
+function hideError() { errorBox.classList.remove('show'); }
+
+// Processing step animation
+let stepInterval;
+function animateSteps() {
+  const steps = ['step1','step2','step3','step4'];
+  let cur = 0;
+  steps.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+  });
+  document.getElementById(steps[0]).classList.add('active');
+  stepInterval = setInterval(() => {
+    document.getElementById(steps[cur]).classList.remove('active');
+    document.getElementById(steps[cur]).classList.add('done');
+    cur++;
+    if (cur < steps.length) {
+      document.getElementById(steps[cur]).classList.add('active');
+    } else {
+      clearInterval(stepInterval);
+    }
+  }, 5000);
+}
+
+submitBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  hideError();
+  uploadCard.style.display = 'none';
+  processing.classList.add('show');
+  animateSteps();
+
+  const form = new FormData();
+  form.append('file', selectedFile);
+
+  try {
+    const resp = await fetch('/api/triage', { method: 'POST', body: form });
+    const data = await resp.json();
+
+    clearInterval(stepInterval);
+    processing.classList.remove('show');
+
+    if (!resp.ok || !data.success) {
+      uploadCard.style.display = '';
+      showError(data.detail || data.message || 'An error occurred. Please try again.');
+      return;
+    }
+
+    renderResults(data);
+  } catch (err) {
+    clearInterval(stepInterval);
+    processing.classList.remove('show');
+    uploadCard.style.display = '';
+    showError('Network error. Please check your connection and try again.');
+  }
+});
+
+function renderResults(data) {
+  const cls = (data.classification || 'YELLOW').toUpperCase();
+  const clsLower = cls.toLowerCase();
+
+  // Banner
+  const banner = document.getElementById('clsBanner');
+  banner.className = `cls-banner ${clsLower}`;
+  document.getElementById('clsIcon').textContent = cls === 'GREEN' ? '✅' : cls === 'RED' ? '🔴' : '🟡';
+  const clsLabels = { GREEN: 'GREEN — Approved for Signature', YELLOW: 'YELLOW — Counsel Review Needed', RED: 'RED — Do Not Sign' };
+  document.getElementById('clsLabel').textContent = clsLabels[cls] || cls;
+  document.getElementById('clsLabel').className = `cls-label ${clsLower}`;
+  document.getElementById('clsRouting').textContent = data.routing_action || '';
+
+  // Zendesk
+  const zn = document.getElementById('zendeskNotice');
+  if (cls === 'RED') {
+    zn.classList.add('show');
+    const zd = data.zendesk;
+    if (zd && zd.success) {
+      zn.classList.add('success');
+      document.getElementById('zendeskTitle').textContent = `Zendesk ticket #${zd.ticket_id} created`;
+      document.getElementById('zendeskMsg').textContent = 'The Andela legal team has been notified and this redline report has been attached for review.';
+    } else {
+      zn.classList.add('warn');
+      document.getElementById('zendeskTitle').textContent = 'Zendesk ticket not created';
+      document.getElementById('zendeskMsg').textContent = (zd && zd.message) || 'Please forward this redline report to the legal team manually.';
+    }
+  } else {
+    zn.classList.remove('show');
+  }
+
+  // Details grid
+  const grid = document.getElementById('detailGrid');
+  grid.innerHTML = '';
+  const details = [
+    ['Parties', `${(data.parties||{}).company||'Andela Inc.'}  ↔  ${(data.parties||{}).counterparty||'Counterparty'}`],
+    ['NDA Type', data.nda_type || '—'],
+    ['Governing Law', data.governing_law || '—'],
+    ['Term', data.term || '—'],
+  ];
+  details.forEach(([label, val]) => {
+    grid.innerHTML += `<div class="detail-item"><div class="detail-label">${label}</div><div class="detail-value">${esc(val)}</div></div>`;
+  });
+  document.getElementById('summaryText').textContent = data.summary || '';
+
+  // Issues
+  const issuesList = document.getElementById('issuesList');
+  const issues = data.issues || [];
+  document.getElementById('issueCount').textContent = issues.length + (issues.length === 1 ? ' issue' : ' issues');
+
+  if (issues.length === 0) {
+    issuesList.innerHTML = `<p style="color:var(--green);font-weight:600;font-size:14px;padding:8px 0;">
+      ✅ No issues found. This NDA meets all market-standard requirements.</p>`;
+  } else {
+    issuesList.innerHTML = '';
+    issues.forEach((issue, i) => {
+      const sev = (issue.severity || 'YELLOW').toLowerCase();
+      const div = document.createElement('div');
+      div.className = 'issue-item';
+      div.innerHTML = `
+        <div class="issue-header" data-idx="${i}">
+          <span class="issue-sev ${sev}">${sev.toUpperCase()}</span>
+          <span class="issue-title">${esc(issue.title || '')}</span>
+          <span class="issue-section">${esc(issue.section || '')}</span>
+          <span class="issue-chevron">▼</span>
+        </div>
+        <div class="issue-body" id="issue-body-${i}">
+          <div class="issue-field">
+            <div class="issue-field-label">What</div>
+            <div class="issue-field-text">${esc(issue.what || '')}</div>
+          </div>
+          <div class="issue-field">
+            <div class="issue-field-label">Risk to Andela</div>
+            <div class="issue-field-text">${esc(issue.risk || '')}</div>
+          </div>
+          <div class="redline-table">
+            <div class="redline-col original">
+              <div class="redline-col-label">Current Language (Delete)</div>
+              <div class="redline-text">${esc(issue.original_text || 'See NDA')}</div>
+            </div>
+            <div class="redline-col proposed">
+              <div class="redline-col-label">Andela Proposed (Insert)</div>
+              <div class="redline-text">${esc(issue.proposed_text || '')}</div>
+            </div>
+          </div>
+          <div class="rationale-bar"><strong>Rationale:</strong> ${esc(issue.rationale || '')}</div>
+        </div>`;
+      issuesList.appendChild(div);
+
+      div.querySelector('.issue-header').addEventListener('click', function() {
+        const body = document.getElementById(`issue-body-${i}`);
+        const isOpen = body.classList.contains('open');
+        body.classList.toggle('open', !isOpen);
+        this.classList.toggle('open', !isOpen);
+      });
+    });
+  }
+
+  // Download button
+  document.getElementById('downloadBtn').href = `/api/download/${data.download_id}`;
+
+  results.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br>');
+}
+</script>
+</body>
+</html>
